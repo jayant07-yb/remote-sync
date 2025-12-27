@@ -1,177 +1,98 @@
-# vastai-terminal
+## remote-sync
 
-Local-first CLI to run ML training jobs on Vast.ai GPUs.
+Bidirectional project sync over SSH.
+A simple, vendor-neutral tool to push local project code to a remote machine and pull outputs back — without Git, SDKs, or editor lock-in.
 
-## Install
-```bash
-pip install vastai-terminal
+### Why remote-sync exists
+
+When training models or running long jobs on remote machines (Vast.ai, EC2, bare metal, lab servers):
+- Git is too slow for iteration
+- Editors require SSH sessions
+- Outputs stay remote
+- Re-downloading data is painful
+- SDKs add lock-in
+
+### remote-sync solves exactly one problem:
+
+Keep a local project directory and a remote project directory in sync — safely and predictably.
+- Nothing more.
+- What remote-sync does
+- Pushes local → remote paths
+- Pulls remote → local paths
+- Uses rsync over SSH
+- Works with any system that has SSH
+- Supports raw SSH commands (Vast.ai compatible)
+
+What remote-sync does NOT do
+
+- ❌ Launch machines
+- ❌ Manage infrastructure
+- ❌ Install dependencies
+- ❌ Run training jobs
+- ❌ Replace your editor
+
+It is intentionally minimal.
+
+### Requirements
+
+Python 3.9+
+SSH client (ssh)
+rsync
+
+Access to a remote machine via SSH
+
+On macOS / Linux, these are usually already installed.
+
+### Installation
+Development / local install (recommended)
+
+From the repository root:
+```
+pip install -e .
 ```
 
-## Usage
+This installs the remote-sync CLI in editable mode.
+
+Verify:
+```
+remote-sync --help
 ```
 
-vast sync
-vast setup
-vast run train
-vast logs
-vast sync
+You should see:
+
+Commands:
+  sync
+
+Configuration
+
+remote-sync uses a YAML configuration file.
+
+Default config file name
+remote-sync.yaml
+
+
+You can override it with --config.
+
+### Basic configuration example
 ```
-
-
-## Example config
-```
-# ============================================================
-# Vast.ai Terminal Configuration
-# ============================================================
-
-project:
-  name: biomass-experiments
-  owner: your_name
-  description: >
-    Training and evaluation workflows for biomass prediction
-    using disposable Vast.ai GPU instances.
-
-# ------------------------------------------------------------
-# Vast.ai account & API
-# ------------------------------------------------------------
-vast:
-  api_key:
-    env: VAST_API_KEY     # env var holding API key
-  image: pytorch/pytorch:2.2.0-cuda12.1-cudnn8-runtime
-  region_preference:     # optional soft preference
-    - US
-    - EU
-
-# ------------------------------------------------------------
-# Environment setup (remote)
-# ------------------------------------------------------------
-environment:
-  python:
-    executable: python3
-    venv_path: /workspace/venv
-
-  requirements:
-    file: requirements.txt
-    extra_pip_args:
-      - "--no-cache-dir"
-
-  system_packages:
-    enabled: true
-    install_cmd: |
-      apt-get update
-      apt-get install -y git unzip tmux htop
-
-# ------------------------------------------------------------
-# Dataset management (no persistent volumes)
-# ------------------------------------------------------------
-dataset:
-  name: csiro-biomass
-  remote_path: /workspace/data
-
-  cache:
-    enabled: true
-    marker_file: /workspace/data/.dataset_ready
-
-  download:
-    command: |
-      kaggle datasets download -d csiro-biomass -p /workspace/data
-      unzip -o /workspace/data/*.zip -d /workspace/data
-
-  validate:
-    enabled: true
-    check:
-      - /workspace/data/train.csv
-      - /workspace/data/test.csv
-
-# ------------------------------------------------------------
-# Code & artifact sync
-# ------------------------------------------------------------
-sync:
-  code:
-    local: .
-    remote: /workspace/code
-    exclude:
-      - .git
-      - __pycache__
-      - "*.ckpt"
-      - outputs
-      - .vast
-
-  output:
-    local: ./outputs
-    remote: /workspace/output
-    include_logs: true
-    include_checkpoints: true
-
-# ------------------------------------------------------------
-# Run commands (shortcuts)
-# ------------------------------------------------------------
-commands:
-  train:
-    description: Train model from scratch
-    cmd: >
-      python train.py
-      --data /workspace/data
-      --out /workspace/output
-    background: true
-    log: /workspace/output/train.log
-
-  eval:
-    description: Evaluate trained model
-    cmd: >
-      python test.py
-      --ckpt /workspace/output/best.pt
-    background: false
-    log: /workspace/output/eval.log
-
-  debug:
-    description: Drop into tmux shell
-    cmd: tmux new -s debug
-    background: false
-
-# ------------------------------------------------------------
-# Job execution behavior
-# ------------------------------------------------------------
-execution:
-  nohup: true
-  write_pid: /workspace/train.pid
-  env_vars:
-    CUDA_VISIBLE_DEVICES: "0"
-    OMP_NUM_THREADS: "8"
-
-# ------------------------------------------------------------
-# Logging & monitoring
-# ------------------------------------------------------------
-logging:
-  fetch:
-    default_lines: 200
-  progress:
-    enabled: true
-    heartbeat_file: /workspace/output/progress.json
-  verbosity: info   # debug | info | warn | error
-
-# ------------------------------------------------------------
-# Safety & limits
-# ------------------------------------------------------------
-safety:
-  confirm_launch: true
-  prevent_multiple_instances: true
-  max_runtime_hours: 24
-
-# ------------------------------------------------------------
-# Advanced (optional)
-# ------------------------------------------------------------
-advanced:
+remote_sync:
   ssh:
-    connect_timeout_sec: 10
-    keepalive: true
+    user: root
+    host: 1.2.3.4
+    port: 23456
 
-  retries:
-    api: 3
-    ssh: 2
+  push_paths:
+    - local: .
+      remote: /workspace/projects/biomass-experiment
 
-  experimental:
-    autosync_on_run: true
-    autosync_on_exit: true
+  pull_paths:
+    - remote: /workspace/projects/biomass-experiment/output
+      local: ./outputs
 
+  ignore_paths:
+    - .git
+    - __pycache__
+    - outputs
+    - data
+    - kaggle.json
 ```

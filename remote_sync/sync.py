@@ -17,9 +17,11 @@ def _rsync_push(
     cmd = (
         f"rsync -az --delete "
         f"{exclude_args} "
+        f"-e \"{ssh}\" "
         f"{local}/ "
-        f"{ssh}:{remote}/"
+        f"{remote}/"
     )
+
     _run(cmd)
 
 def _rsync_pull(
@@ -31,9 +33,11 @@ def _rsync_pull(
 
     cmd = (
         f"rsync -az "
-        f"{ssh}:{remote}/ "
+        f"-e \"{ssh}\" "
+        f"{remote}/ "
         f"{local}/"
     )
+
     _run(cmd)
 
 def sync(cfg: Dict):
@@ -44,7 +48,7 @@ def sync(cfg: Dict):
     host = ssh_cfg["host"]
     port = ssh_cfg.get("port", 22)
 
-    ssh = f"ssh -p {port} {user}@{host}"
+    ssh = _build_ssh(cfg)
 
     push_paths = sync_cfg.get("push_paths", [])
     pull_paths = sync_cfg.get("pull_paths", [])
@@ -84,3 +88,27 @@ def sync(cfg: Dict):
         )
 
     print("\n✅ remote-sync complete")
+
+def _build_ssh(cfg: dict) -> str:
+    ssh_cfg = cfg["remote_sync"]["ssh"]
+
+    # Option A: raw ssh command
+    if "command" in ssh_cfg:
+        return ssh_cfg["command"]
+
+    # Option B: structured fields
+    user = ssh_cfg.get("user")
+    host = ssh_cfg.get("host")
+
+    if not user or not host:
+        raise RuntimeError(
+            "Invalid ssh config. Provide either:\n"
+            "  ssh.command\n"
+            "OR\n"
+            "  ssh.user + ssh.host"
+        )
+
+    port = ssh_cfg.get("port", 22)
+    extra = ssh_cfg.get("extra_args", "")
+
+    return f"ssh -p {port} {user}@{host} {extra}".strip()

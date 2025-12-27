@@ -1,8 +1,11 @@
 remote_sync:
   ssh:
-    user: root
-    host: 1.2.3.4
-    port: 23456
+    # Either provide the command or the user host and port separately
+    #
+    command: ssh -p 14773 root@ssh8.vast.ai -L 8080:localhost:8080
+    # user: root
+    # host: 1.2.3.4
+    # port: 23456
 
   push_paths:
     - local: .
