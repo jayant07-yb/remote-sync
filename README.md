@@ -35,11 +35,11 @@ It is intentionally minimal.
 
 ### Requirements
 
-Python 3.9+
-SSH client (ssh)
-rsync
+- Python 3.9+
+- SSH client (ssh)
+- rsync
 
-Access to a remote machine via SSH
+#### Access to a remote machine via SSH
 
 On macOS / Linux, these are usually already installed.
 
@@ -58,18 +58,13 @@ Verify:
 remote-sync --help
 ```
 
-You should see:
 
-Commands:
-  sync
-
-Configuration
+### Configuration
 
 remote-sync uses a YAML configuration file.
 
 Default config file name
-remote-sync.yaml
-
+`remote-sync.yaml`
 
 You can override it with --config.
 
@@ -98,7 +93,8 @@ remote_sync:
 ```
 
 
-## TODO: 
-- [] Use git path command to update the remote
-- [] Support for storing creds in session variable
-- [] Support for rysnc + custom command (basically run rysnc + a following command)
+### TODO:
+
+- [ ] Use git path command to update the remote
+- [ ] Support for storing creds in session variable
+- [ ] Support for rysnc + custom command (basically run rysnc + a following command)
