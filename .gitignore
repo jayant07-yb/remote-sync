@@ -1,4 +1,5 @@
 .venv
 .vast_key
-*/kaggle.json
+example/creds/kaggle.json
 *.egg-info
+remote_sync/__pycache__/

@@ -96,3 +96,9 @@ remote_sync:
     - data
     - kaggle.json
 ```
+
+
+## TODO: 
+- [] Use git path command to update the remote
+- [] Support for storing creds in session variable
+- [] Support for rysnc + custom command (basically run rysnc + a following command)

@@ -1,4 +1,3 @@
-vastai-sdk
 PyYAML
 typer
 rich
