@@ -1,0 +1,4 @@
+.venv
+.vast_key
+*/kaggle.json
+*.egg-info

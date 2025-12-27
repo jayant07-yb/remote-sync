@@ -1,0 +1,21 @@
+remote_sync:
+  ssh:
+    user: root
+    host: 1.2.3.4
+    port: 23456
+
+  push_paths:
+    - local: .
+      remote: /workspace/projects/biomass-experiment
+
+  pull_paths:
+    - remote: /workspace/projects/biomass-experiment/output
+      local: ./outputs
+
+  ignore_paths:
+    - .git
+    - __pycache__
+    - outputs
+    - data
+    - kaggle.json
+    - .venv
