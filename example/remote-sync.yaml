@@ -2,23 +2,34 @@ remote_sync:
   ssh:
     # Either provide the command or the user host and port separately
     #
-    command: ssh -p 14773 root@ssh8.vast.ai -L 8080:localhost:8080
+    command: ssh -p 14773 -L 8080:localhost:8080
+    target: "root@ssh8.vast.ai"
     # user: root
     # host: 1.2.3.4
     # port: 23456
 
   push_paths:
-    - local: .
-      remote: /workspace/projects/biomass-experiment
+    - local:
+        - test.py
+        - train.py
+        - requirements.txt
+      remote: /workspace/projects/biomass-experiment/
+
+    - local: creds/kaggle.json
+      remote: /root/.kaggle/kaggle.json
+
+    - local: missing_folder/missing_file.txt
+      remote: /workspace/projects/biomass-experiment/missing_file.txt
 
   pull_paths:
-    - remote: /workspace/projects/biomass-experiment/output
+    - remote: /workspace/projects/biomass-experiment/output/
       local: ./outputs
+    - remote: /workspace/projects/biomass-experiment/logs/ # missing remote path
+      local: ./logs
 
   ignore_paths:
     - .git
     - __pycache__
     - outputs
     - data
-    - kaggle.json
     - .venv
